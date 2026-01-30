@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapports - StockFlow</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            transition: all 0.3s;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link i {
+            width: 25px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+        
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 10px;
+            }
+        }
+        
+        .report-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+        
+        .report-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border: none;
+            height: 100%;
+        }
+        
+        .stats-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .stats-value {
+            font-size: 2em;
+            font-weight: bold;
+            line-height: 1;
+        }
+        
+        .stats-change {
+            font-size: 0.9em;
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+        
+        .stats-change.positive {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+        }
+        
+        .stats-change.negative {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--danger-color);
+        }
+        
+        .filter-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .date-range-picker {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            color: #333;
+        }
+        
+        .report-type-card {
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            height: 100%;
+        }
+        
+        .report-type-card:hover {
+            border-color: var(--secondary-color);
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .report-type-card.active {
+            border-color: var(--secondary-color);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+        
+        .report-type-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .data-table {
+            font-size: 0.9em;
+        }
+        
+        .data-table th {
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .progress-thin {
+            height: 8px;
+            border-radius: 4px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-right: 10px;
+        }
+        
+        .download-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 10;
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 0 0 15px 15px;
+            padding: 20px;
+        }
+        
+        .nav-tabs-custom {
+            border: none;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #666;
+            padding: 12px 25px;
+            border-radius: 10px 10px 0 0;
+            margin-right: 5px;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            background: white;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .insight-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .insight-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="p-4">
+            <h2 class="text-white text-center mb-4">
+                <i class="bi bi-box-seam me-2"></i>StockFlow
+            </h2>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashbord.html">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="inventaire.html">
+                        <i class="bi bi-clipboard-data"></i> Inventaire
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ajout-produit.html">
+                        <i class="bi bi-plus-circle"></i> Ajouter Produit
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="alertes.html">
+                        <i class="bi bi-exclamation-triangle"></i> Alertes
+                        <span class="badge bg-danger float-end">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mouvement.html">
+                        <i class="bi bi-arrow-left-right"></i> Mouvements
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="fournisseurs.html">
+                        <i class="bi bi-truck"></i> Fournisseurs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="rapports.html">
+                        <i class="bi bi-bar-chart"></i> Rapports
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mt-5 text-center text-white-50">
+                <small>Version 1.0.0</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="navbar-custom mb-4">
+            <div class="container-fluid">
+                <button class="btn btn-outline-primary mobile-menu-btn" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                
+                <div class="d-flex align-items-center">
+                    <div class="dropdown me-3">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-download me-1"></i>Exporter rapports
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-filetype-pdf text-danger me-2"></i>PDF</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-filetype-xls text-success me-2"></i>Excel</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-filetype-csv text-primary me-2"></i>CSV</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-printer me-2"></i>Imprimer</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i> Admin
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1"><i class="bi bi-bar-chart text-primary me-2"></i>Rapports & Analyses</h2>
+                            <p class="text-muted mb-0">Analyses détaillées et indicateurs de performance</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-success" onclick="generateReport()">
+                                <i class="bi bi-magic me-1"></i>Générer rapport automatique
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Period Selection -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card filter-card">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-3">
+                                    <h5 class="text-white mb-0">Période d'analyse</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="date-range-picker" id="dateRange">
+                                        <i class="bi bi-calendar-range me-2"></i>
+                                        <span>01/01/2024 - 15/03/2024</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 text-end">
+                                    <div class="btn-group">
+                                        <button class="btn btn-outline-light btn-sm active" data-period="month">Mois</button>
+                                        <button class="btn btn-outline-light btn-sm" data-period="quarter">Trimestre</button>
+                                        <button class="btn btn-outline-light btn-sm" data-period="year">Année</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <i class="bi bi-currency-euro"></i>
+                        </div>
+                        <div class="stats-value">€42,580</div>
+                        <p class="text-muted mb-2">Valeur totale du stock</p>
+                        <span class="stats-change positive">
+                            <i class="bi bi-arrow-up me-1"></i>12.5% vs période précédente
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); color: white;">
+                            <i class="bi bi-arrow-up-right"></i>
+                        </div>
+                        <div class="stats-value">€15,420</div>
+                        <p class="text-muted mb-2">Valeur des entrées</p>
+                        <span class="stats-change positive">
+                            <i class="bi bi-arrow-up me-1"></i>8.2% vs période précédente
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #e17055 0%, #fab1a0 100%);">
+                            <i class="bi bi-arrow-down-right"></i>
+                        </div>
+                        <div class="stats-value">€9,870</div>
+                        <p class="text-muted mb-2">Valeur des sorties</p>
+                        <span class="stats-change negative">
+                            <i class="bi bi-arrow-down me-1"></i>3.1% vs période précédente
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background: linear-gradient(135deg, #fdcb6e 0%, #ffeaa7 100%);">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+                        <div class="stats-value">1.56</div>
+                        <p class="text-muted mb-2">Rotation des stocks</p>
+                        <span class="stats-change positive">
+                            <i class="bi bi-arrow-up me-1"></i>0.2 points
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Report Types -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card report-card">
+                        <div class="card-body">
+                            <h5 class="card-title mb-4">Types de rapports disponibles</h5>
+                            <div class="row g-3">
+                                <div class="col-xl-2 col-md-4 col-6">
+                                    <div class="report-type-card active" onclick="selectReport('inventory')">
+                                        <div class="report-type-icon">
+                                            <i class="bi bi-clipboard-data"></i>
+                                        </div>
+                                        <h6>Inventaire</h6>
+                                        <small class="text-muted">État des stocks</small>
+                                    </div>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-6">
+                                    <div class="report-type-card" onclick="selectReport('movements')">
+                                        <div class="report-type-icon">
+                                            <i class="bi bi-arrow-left-right"></i>
+                                        </div>
+                                        <h6>Mouvements</h6>
+                                        <small class="text-muted">Entrées/Sorties</small>
+                                    </div>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-6">
+                                    <div class="report-type-card" onclick="selectReport('sales')">
+                                        <div class="report-type-icon">
+                                            <i class="bi bi-graph-up"></i>
+                                        </div>
+                                        <h6>Ventes</h6>
+                                        <small class="text-muted">Performance commerciale</small>
+                                    </div>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-6">
+                                    <div class="report-type-card" onclick="selectReport('suppliers')">
+                                        <div class="report-type-icon">
+                                            <i class="bi bi-truck"></i>
+                                        </div>
+                                        <h6>Fournisseurs</h6>
+                                        <small class="text-muted">Performance achats</small>
+                                    </div>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-6">
+                                    <div class="report-type-card" onclick="selectReport('financial')">
+                                        <div class="report-type-icon">
+                                            <i class="bi bi-cash-stack"></i>
+                                        </div>
+                                        <h6>Financier</h6>
+                                        <small class="text-muted>Rentabilité</small>
+                                    </div>
+                                </div>
+                                <div class="col-xl-2 col-md-4 col-6">
+                                    <div class="report-type-card" onclick="selectReport('custom')">
+                                        <div class="report-type-icon">
+                                            <i class="bi bi-gear"></i>
+                                        </div>
+                                        <h6>Personnalisé</h6>
+                                        <small class="text-muted">Rapport sur mesure</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Report Content -->
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Charts -->
+                    <div class="card report-card mb-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="card-title mb-0">Évolution de la valeur du stock</h5>
+                            <button class="btn btn-sm btn-outline-primary download-btn" onclick="downloadChart('stockValueChart')">
+                                <i class="bi bi-download me-1"></i>Télécharger
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="stockValueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Analysis -->
+                    <div class="card report-card">
+                        <div class="card-header bg-white border-0">
+                            <ul class="nav nav-tabs-custom" id="inventoryTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#topProducts">
+                                        Top produits
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#categoryAnalysis">
+                                        Par catégorie
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#stockAging">
+                                        Vieillissement
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="topProducts">
+                                <div class="table-responsive">
+                                    <table class="table data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Produit</th>
+                                                <th>Catégorie</th>
+                                                <th>Stock actuel</th>
+                                                <th>Valeur stock</th>
+                                                <th>Rotation</th>
+                                                <th>Performance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>
+                                                    <strong>RTX 4080 16GB</strong><br>
+                                                    <small class="text-muted">#PROD004</small>
+                                                </td>
+                                                <td>Cartes Graphiques</td>
+                                                <td>7 unités</td>
+                                                <td>€9,100</td>
+                                                <td>
+                                                    <div class="progress progress-thin">
+                                                        <div class="progress-bar bg-success" style="width: 85%"></div>
+                                                    </div>
+                                                    <small>2.1/mois</small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-success">Excellent</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <strong>Processeur i9-13900K</strong><br>
+                                                    <small class="text-muted">#PROD001</small>
+                                                </td>
+                                                <td>Composants</td>
+                                                <td>12 unités</td>
+                                                <td>€7,080</td>
+                                                <td>
+                                                    <div class="progress progress-thin">
+                                                        <div class="progress-bar bg-success" style="width: 70%"></div>
+                                                    </div>
+                                                    <small>1.8/mois</small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-success">Bon</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <strong>RAM 32GB DDR5</strong><br>
+                                                    <small class="text-muted">#PROD003</small>
+                                                </td>
+                                                <td>Mémoire</td>
+                                                <td>0 unités</td>
+                                                <td>€0</td>
+                                                <td>
+                                                    <div class="progress progress-thin">
+                                                        <div class="progress-bar bg-danger" style="width: 0%"></div>
+                                                    </div>
+                                                    <small>0/mois</small>
+                                                </td>
+                                                <td>
+                                                    <span class="badge bg-danger">À réapprovisionner</span>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="tab-pane fade" id="categoryAnalysis">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="chart-container">
+                                            <canvas id="categoryChart"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mt-4">
+                                            <div class="legend-item">
+                                                <div class="legend-color" style="background-color: #667eea;"></div>
+                                                <div>
+                                                    <strong>Cartes Graphiques</strong><br>
+                                                    <small>42% - €17,880</small>
+                                                </div>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-color" style="background-color: #764ba2;"></div>
+                                                <div>
+                                                    <strong>Composants</strong><br>
+                                                    <small>28% - €11,920</small>
+                                                </div>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-color" style="background-color: #f093fb;"></div>
+                                                <div>
+                                                    <strong>Mémoire</strong><br>
+                                                    <small>15% - €6,380</small>
+                                                </div>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-color" style="background-color: #f5576c;"></div>
+                                                <div>
+                                                    <strong>Stockage</strong><br>
+                                                    <small>10% - €4,250</small>
+                                                </div>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-color" style="background-color: #4facfe;"></div>
+                                                <div>
+                                                    <strong>Autre</strong><br>
+                                                    <small>5% - €2,150</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="tab-pane fade" id="stockAging">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Analyse du vieillissement des stocks (jours d'inventaire)
+                                </div>
+                                <div class="chart-container">
+                                    <canvas id="agingChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights & Recommendations -->
+                <div class="col-lg-4">
+                    <!-- AI Insights -->
+                    <div class="card report-card mb-4">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-lightbulb text-warning me-2"></i>Recommandations IA
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="insight-card">
+                                <div class="d-flex">
+                                    <div class="insight-icon me-3" style="background: rgba(231, 76, 60, 0.1); color: #e74c3c;">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Rupture de stock imminente</h6>
+                                        <p class="text-muted mb-0">3 produits sont en rupture, commandez dès maintenant.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="insight-card">
+                                <div class="d-flex">
+                                    <div class="insight-icon me-3" style="background: rgba(243, 156, 18, 0.1); color: #f39c12;">
+                                        <i class="bi bi-graph-up"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Opportunité d'optimisation</h6>
+                                        <p class="text-muted mb-0">Réduisez le stock de SSD 1TB de 20% pour améliorer la rotation.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="insight-card">
+                                <div class="d-flex">
+                                    <div class="insight-icon me-3" style="background: rgba(39, 174, 96, 0.1); color: #27ae60;">
+                                        <i class="bi bi-cash-coin"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Économie possible</h6>
+                                        <p class="text-muted mb-0">Négociez avec TechDistrib pour une remise de 5% sur les prochaines commandes.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="insight-card">
+                                <div class="d-flex">
+                                    <div class="insight-icon me-3" style="background: rgba(52, 152, 219, 0.1); color: #3498db;">
+                                        <i class="bi bi-bar-chart"></i>
+                                    </div>
+                                    <div>
+                                        <h6>Tendance positive</h6>
+                                        <p class="text-muted mb-0">La rotation des stocks a augmenté de 15% ce trimestre.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="card report-card">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="card-title mb-0">Indicateurs clés</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-4">
+                                <h6>Taux de service</h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Disponibilité produits</span>
+                                    <strong>96.8%</strong>
+                                </div>
+                                <div class="progress progress-thin">
+                                    <div class="progress-bar bg-success" style="width: 96.8%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h6>Coût de possession</h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>% de la valeur stock</span>
+                                    <strong>18.5%</strong>
+                                </div>
+                                <div class="progress progress-thin">
+                                    <div class="progress-bar bg-warning" style="width: 18.5%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h6>Précision inventaire</h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Correspondance physique/logique</span>
+                                    <strong>99.2%</strong>
+                                </div>
+                                <div class="progress progress-thin">
+                                    <div class="progress-bar bg-success" style="width: 99.2%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h6>Délai de réapprovisionnement</h6>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Moyenne en jours</span>
+                                    <strong>3.2 jours</strong>
+                                </div>
+                                <div class="progress progress-thin">
+                                    <div class="progress-bar bg-info" style="width: 64%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Actions -->
+                    <div class="card report-card mt-4">
+                        <div class="card-body">
+                            <h6 class="mb-3">
+                                <i class="bi bi-lightning-charge me-2 text-primary"></i>Actions rapides
+                            </h6>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-outline-primary" onclick="exportReport()">
+                                    <i class="bi bi-file-earmark-pdf me-2"></i>Générer PDF
+                                </button>
+                                <button class="btn btn-outline-success" onclick="emailReport()">
+                                    <i class="bi bi-envelope me-2"></i>Envoyer par email
+                                </button>
+                                <button class="btn btn-outline-info" onclick="scheduleReport()">
+                                    <i class="bi bi-calendar-plus me-2"></i>Planifier rapport
+                                </button>
+                                <button class="btn btn-outline-warning" onclick="comparePeriods()">
+                                    <i class="bi bi-graph-up-arrow me-2"></i>Comparer périodes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Flatpickr -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Initialize date range picker
+        flatpickr("#dateRange", {
+            mode: "range",
+            dateFormat: "d/m/Y",
+            defaultDate: ["2024-01-01", "2024-03-15"],
+            locale: "fr",
+            onChange: function(selectedDates, dateStr, instance) {
+                updateCharts();
+            }
+        });
+
+        // Period selector
+        document.querySelectorAll('[data-period]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('[data-period]').forEach(b => {
+                    b.classList.remove('active');
+                });
+                this.classList.add('active');
+                updateCharts();
+            });
+        });
+
+        // Report type selection
+        function selectReport(type) {
+            document.querySelectorAll('.report-type-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // In a real app, this would load different report data
+            console.log(`Rapport sélectionné: ${type}`);
+        }
+
+        // Initialize charts
+        let stockValueChart, categoryChart, agingChart;
+
+        function initCharts() {
+            // Stock Value Chart
+            const stockCtx = document.getElementById('stockValueChart').getContext('2d');
+            stockValueChart = new Chart(stockCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'],
+                    datasets: [{
+                        label: 'Valeur du stock (€)',
+                        data: [32000, 35000, 38000, 42000, 41000, 43000, 45000, 44000, 46000, 48000, 47000, 48500],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return '€' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cartes Graphiques', 'Composants', 'Mémoire', 'Stockage', 'Autre'],
+                    datasets: [{
+                        data: [42, 28, 15, 10, 5],
+                        backgroundColor: [
+                            '#667eea',
+                            '#764ba2',
+                            '#f093fb',
+                            '#f5576c',
+                            '#4facfe'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Aging Chart
+            const agingCtx = document.getElementById('agingChart').getContext('2d');
+            agingChart = new Chart(agingCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['< 30 jours', '30-60 jours', '60-90 jours', '> 90 jours'],
+                    datasets: [{
+                        label: 'Valeur (€)',
+                        data: [28000, 12000, 6000, 2580],
+                        backgroundColor: [
+                            '#27ae60',
+                            '#3498db',
+                            '#f39c12',
+                            '#e74c3c'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '€' + value.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update charts based on selected period
+        function updateCharts() {
+            // In a real app, this would fetch new data based on selected period
+            console.log('Mise à jour des graphiques avec les nouvelles données');
+        }
+
+        // Report actions
+        function generateReport() {
+            alert('Rapport automatique généré avec succès !');
+        }
+
+        function exportReport() {
+            alert('Rapport PDF généré et téléchargé !');
+        }
+
+        function emailReport() {
+            alert('Rapport envoyé par email aux destinataires configurés !');
+        }
+
+        function scheduleReport() {
+            alert('Planification du rapport configurée !');
+        }
+
+        function comparePeriods() {
+            alert('Comparaison des périodes ouverte !');
+        }
+
+        function downloadChart(chartId) {
+            alert(`Graphique ${chartId} téléchargé en format image !`);
+        }
+
+        // Initialize tabs
+        const triggerTabList = [].slice.call(document.querySelectorAll('button[data-bs-toggle="tab"]'));
+        triggerTabList.forEach(function (triggerEl) {
+            const tabTrigger = new bootstrap.Tab(triggerEl);
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault();
+                tabTrigger.show();
+            });
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initCharts();
+        });
+    </script>
+</body>
+</html>

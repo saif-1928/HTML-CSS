@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockFlow - Gestion de Stock</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            transition: all 0.3s;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link i {
+            width: 25px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+        
+        .card-dashboard {
+            border: none;
+            border-radius: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            overflow: hidden;
+        }
+        
+        .card-dashboard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+        
+        .stat-card {
+            border-left: 5px solid;
+            padding-left: 15px;
+        }
+        
+        .stat-card.total { border-left-color: var(--primary-color); }
+        .stat-card.low { border-left-color: var(--warning-color); }
+        .stat-card.out { border-left-color: var(--danger-color); }
+        .stat-card.value { border-left-color: var(--success-color); }
+        
+        .progress-bar-animated {
+            animation: progress-animation 2s ease-in-out;
+        }
+        
+        @keyframes progress-animation {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        
+        .table-hover tbody tr {
+            transition: all 0.2s;
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+            transform: scale(1.01);
+        }
+        
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="p-4">
+            <h2 class="text-white text-center mb-4">
+                <i class="bi bi-box-seam me-2"></i>StockFlow
+            </h2>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="dashbord.html">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="inventaire.html">
+                        <i class="bi bi-clipboard-data"></i> Inventaire
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ajout-produit.html">
+                        <i class="bi bi-plus-circle"></i> Ajouter Produit
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="alertes.html">
+                        <i class="bi bi-exclamation-triangle"></i> Alertes
+                        <span class="badge bg-danger float-end">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mouvement.html">
+                        <i class="bi bi-arrow-left-right"></i> Mouvements
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="fournisseurs.html">
+                        <i class="bi bi-truck"></i> Fournisseurs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="rapports.html">
+                        <i class="bi bi-bar-chart"></i> Rapports
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mt-5 text-center text-white-50">
+                <small>Version 1.0.0</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="navbar-custom mb-4">
+            <div class="container-fluid">
+                <button class="btn btn-outline-primary mobile-menu-btn" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                
+                <div class="d-flex align-items-center">
+                    <div class="input-group w-auto">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" placeholder="Rechercher produit...">
+                    </div>
+                    
+                    <div class="dropdown ms-3">
+                        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i> Admin
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="container-fluid">
+            <!-- Welcome Card -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card card-dashboard bg-primary text-white">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h3 class="card-title">
+                                        <i class="bi bi-graph-up-arrow me-2"></i>Bonjour, Admin !
+                                    </h3>
+                                    <p class="card-text">Aperçu de votre gestion de stock au 15 Mars 2024</p>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <span class="badge bg-light text-primary fs-6 p-2">
+                                        <i class="bi bi-calendar-check me-1"></i>15/03/2024
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card card-dashboard h-100">
+                        <div class="card-body stat-card total">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h6 class="text-muted mb-1">Total Produits</h6>
+                                    <h2 class="mb-0">142</h2>
+                                    <small class="text-success">
+                                        <i class="bi bi-arrow-up"></i> 5% ce mois
+                                    </small>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <i class="bi bi-box-seam display-6 text-primary"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card card-dashboard h-100">
+                        <div class="card-body stat-card low">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h6 class="text-muted mb-1">Stock Faible</h6>
+                                    <h2 class="mb-0">8</h2>
+                                    <small class="text-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> À réapprovisionner
+                                    </small>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <i class="bi bi-exclamation-octagon display-6 text-warning"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card card-dashboard h-100">
+                        <div class="card-body stat-card out">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h6 class="text-muted mb-1">Rupture Stock</h6>
+                                    <h2 class="mb-0">3</h2>
+                                    <small class="text-danger">
+                                        <i class="bi bi-x-circle"></i> Urgent
+                                    </small>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <i class="bi bi-x-octagon display-6 text-danger"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card card-dashboard h-100">
+                        <div class="card-body stat-card value">
+                            <div class="row align-items-center">
+                                <div class="col-8">
+                                    <h6 class="text-muted mb-1">Valeur Stock</h6>
+                                    <h2 class="mb-0">€42,580</h2>
+                                    <small class="text-success">
+                                        <i class="bi bi-arrow-up"></i> €1,240 ce mois
+                                    </small>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <i class="bi bi-currency-euro display-6 text-success"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts & Recent Activity -->
+            <div class="row">
+                <!-- Stock Level Chart -->
+                <div class="col-lg-8 mb-4">
+                    <div class="card card-dashboard h-100">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-bar-chart me-2"></i>Niveaux de Stock
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Produit</th>
+                                            <th>Catégorie</th>
+                                            <th>Stock Actuel</th>
+                                            <th>Niveau</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <i class="bi bi-cpu me-2 text-primary"></i>
+                                                Processeur i9-13900K
+                                            </td>
+                                            <td><span class="badge bg-info">Composants</span></td>
+                                            <td>12</td>
+                                            <td>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar bg-success" style="width: 80%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-success">Normal</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <i class="bi bi-hdd me-2 text-warning"></i>
+                                                SSD 1TB NVMe
+                                            </td>
+                                            <td><span class="badge bg-info">Stockage</span></td>
+                                            <td>3</td>
+                                            <td>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar bg-warning" style="width: 20%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-warning">Faible</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <i class="bi bi-memory me-2 text-danger"></i>
+                                                RAM 32GB DDR5
+                                            </td>
+                                            <td><span class="badge bg-info">Mémoire</span></td>
+                                            <td>0</td>
+                                            <td>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar bg-danger" style="width: 0%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-danger">Rupture</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <i class="bi bi-gpu-card me-2 text-success"></i>
+                                                RTX 4080 16GB
+                                            </td>
+                                            <td><span class="badge bg-info">Cartes Graphiques</span></td>
+                                            <td>7</td>
+                                            <td>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div class="progress-bar bg-success" style="width: 70%"></div>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-success">Normal</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="col-lg-4 mb-4">
+                    <div class="card card-dashboard h-100">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-clock-history me-2"></i>Activité Récente
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="timeline">
+                                <div class="timeline-item mb-3">
+                                    <div class="d-flex">
+                                        <div class="timeline-icon bg-success rounded-circle p-2 me-3">
+                                            <i class="bi bi-plus text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Nouveau produit ajouté</h6>
+                                            <p class="text-muted mb-0">SSD 2TB Samsung - 14 Mars 10:24</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item mb-3">
+                                    <div class="d-flex">
+                                        <div class="timeline-icon bg-warning rounded-circle p-2 me-3">
+                                            <i class="bi bi-exclamation text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Alerte stock faible</h6>
+                                            <p class="text-muted mb-0">RAM 16GB DDR4 - 13 Mars 15:42</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item mb-3">
+                                    <div class="d-flex">
+                                        <div class="timeline-icon bg-primary rounded-circle p-2 me-3">
+                                            <i class="bi bi-arrow-down-up text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Sortie de stock</h6>
+                                            <p class="text-muted mb-0">10 unités Processeur i7 - 12 Mars 09:15</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="d-flex">
+                                        <div class="timeline-icon bg-info rounded-circle p-2 me-3">
+                                            <i class="bi bi-truck text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-1">Nouveau fournisseur</h6>
+                                            <p class="text-muted mb-0">TechDistrib - 11 Mars 14:30</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card card-dashboard">
+                        <div class="card-header bg-white border-0">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-lightning-charge me-2 text-warning"></i>Actions Rapides
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-3 col-6">
+                                    <a href="ajout-produit.html" class="btn btn-outline-primary w-100 py-3">
+                                        <i class="bi bi-plus-circle display-6 d-block mb-2"></i>
+                                        Ajouter Produit
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="alertes.html" class="btn btn-outline-warning w-100 py-3">
+                                        <i class="bi bi-exclamation-triangle display-6 d-block mb-2"></i>
+                                        Voir Alertes
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="mouvement.html" class="btn btn-outline-info w-100 py-3">
+                                        <i class="bi bi-arrow-left-right display-6 d-block mb-2"></i>
+                                        Mouvements
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="rapports.html" class="btn btn-outline-success w-100 py-3">
+                                        <i class="bi bi-file-bar-graph display-6 d-block mb-2"></i>
+                                        Générer Rapport
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.getElementById('mainContent').addEventListener('click', function() {
+            if (window.innerWidth <= 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        });
+
+        // Animate progress bars on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBars = document.querySelectorAll('.progress-bar');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                    bar.classList.add('progress-bar-animated');
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fournisseurs - StockFlow</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            transition: all 0.3s;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link i {
+            width: 25px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+        
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 10px;
+            }
+        }
+        
+        .supplier-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+        
+        .supplier-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .supplier-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .supplier-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .supplier-rating {
+            color: #ffc107;
+        }
+        
+        .supplier-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .contact-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .contact-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+        }
+        
+        .stats-item {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stats-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stats-label {
+            font-size: 0.85em;
+            color: #6c757d;
+        }
+        
+        .product-chip {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 20px;
+            margin: 3px;
+            font-size: 0.85em;
+        }
+        
+        .interaction-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2px;
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 0 0 15px 15px;
+            padding: 20px;
+        }
+        
+        .nav-tabs-custom {
+            border: none;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #666;
+            padding: 12px 25px;
+            border-radius: 10px 10px 0 0;
+            margin-right: 5px;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            background: white;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .order-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .order-timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e0e0e0;
+        }
+        
+        .order-timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .order-timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 8px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--secondary-color);
+            border: 3px solid white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="p-4">
+            <h2 class="text-white text-center mb-4">
+                <i class="bi bi-box-seam me-2"></i>StockFlow
+            </h2>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashbord.html">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="inventaire.html">
+                        <i class="bi bi-clipboard-data"></i> Inventaire
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ajout-produit.html">
+                        <i class="bi bi-plus-circle"></i> Ajouter Produit
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="alertes.html">
+                        <i class="bi bi-exclamation-triangle"></i> Alertes
+                        <span class="badge bg-danger float-end">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mouvement.html">
+                        <i class="bi bi-arrow-left-right"></i> Mouvements
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="fournisseurs.html">
+                        <i class="bi bi-truck"></i> Fournisseurs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="rapports.html">
+                        <i class="bi bi-bar-chart"></i> Rapports
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mt-5 text-center text-white-50">
+                <small>Version 1.0.0</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="navbar-custom mb-4">
+            <div class="container-fluid">
+                <button class="btn btn-outline-primary mobile-menu-btn" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                
+                <div class="d-flex align-items-center">
+                    <div class="input-group w-auto">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" placeholder="Rechercher fournisseur...">
+                    </div>
+                    
+                    <div class="dropdown ms-3">
+                        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i> Admin
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1"><i class="bi bi-truck text-primary me-2"></i>Gestion des Fournisseurs</h2>
+                            <p class="text-muted mb-0">Gérez vos relations avec les fournisseurs et suivez les commandes</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
+                                <i class="bi bi-plus-circle me-1"></i>Nouveau fournisseur
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supplier Stats -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="supplier-card">
+                        <div class="card-body stats-item">
+                            <div class="stats-value">24</div>
+                            <div class="stats-label">Fournisseurs actifs</div>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> 3 nouveaux ce mois
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="supplier-card">
+                        <div class="card-body stats-item">
+                            <div class="stats-value">€42,580</div>
+                            <div class="stats-label">Valeur des commandes</div>
+                            <small class="text-success">
+                                <i class="bi bi-arrow-up"></i> 15% vs mois dernier
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="supplier-card">
+                        <div class="card-body stats-item">
+                            <div class="stats-value">98.2%</div>
+                            <div class="stats-label">Taux de satisfaction</div>
+                            <small class="text-success">
+                                <i class="bi bi-check-circle"></i> Excellent
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="supplier-card">
+                        <div class="card-body stats-item">
+                            <div class="stats-value">12</div>
+                            <div class="stats-label">Commandes en cours</div>
+                            <small class="text-warning">
+                                <i class="bi bi-clock"></i> À suivre
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Supplier Cards -->
+            <div class="row">
+                <!-- Supplier 1 -->
+                <div class="col-xl-6 mb-4">
+                    <div class="supplier-card">
+                        <div class="supplier-header">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="d-flex">
+                                    <div class="supplier-logo me-3">TD</div>
+                                    <div>
+                                        <h4 class="mb-1">TechDistrib</h4>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="supplier-rating me-2">
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-half"></i>
+                                                <span class="text-muted ms-1">4.5/5</span>
+                                            </div>
+                                            <span class="supplier-badge bg-success text-white">
+                                                <i class="bi bi-check-circle me-1"></i>Actif
+                                            </span>
+                                        </div>
+                                        <p class="text-muted mb-0">
+                                            <i class="bi bi-geo-alt me-1"></i>
+                                            123 Rue de la Tech, 75000 Paris
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-muted" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#"><i class="bi bi-pencil me-2"></i>Modifier</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="bi bi-envelope me-2"></i>Contacter</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>Supprimer</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <!-- Tabs -->
+                            <ul class="nav nav-tabs-custom mb-3" id="techDistribTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tech-info">
+                                        Informations
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tech-products">
+                                        Produits
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tech-orders">
+                                        Commandes
+                                    </button>
+                                </li>
+                            </ul>
+                            
+                            <div class="tab-content">
+                                <div class="tab-pane fade show active" id="tech-info">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Contact</h6>
+                                            <div class="contact-info mb-3">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="contact-icon me-3">
+                                                        <i class="bi bi-person"></i>
+                                                    </div>
+                                                    <div>
+                                                        <small class="text-muted">Contact principal</small>
+                                                        <p class="mb-0">Marc Dubois</p>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="contact-icon me-3">
+                                                        <i class="bi bi-telephone"></i>
+                                                    </div>
+                                                    <div>
+                                                        <small class="text-muted">Téléphone</small>
+                                                        <p class="mb-0">01 23 45 67 89</p>
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="contact-icon me-3">
+                                                        <i class="bi bi-envelope"></i>
+                                                    </div>
+                                                    <div>
+                                                        <small class="text-muted">Email</small>
+                                                        <p class="mb-0">contact@techdistrib.fr</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Performance</h6>
+                                            <div class="row text-center">
+                                                <div class="col-6 mb-3">
+                                                    <div class="stats-value">15</div>
+                                                    <div class="stats-label">Commandes/mois</div>
+                                                </div>
+                                                <div class="col-6 mb-3">
+                                                    <div class="stats-value">2.1j</div>
+                                                    <div class="stats-label">Délai moyen</div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stats-value">€28,450</div>
+                                                    <div class="stats-label">CA total</div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="stats-value">0</div>
+                                                    <div class="stats-label">Retards</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="tab-pane fade" id="tech-products">
+                                    <h6>Produits fournis</h6>
+                                    <div class="mb-3">
+                                        <span class="product-chip">Processeurs Intel</span>
+                                        <span class="product-chip">Cartes Mères</span>
+                                        <span class="product-chip">RAM DDR4/DDR5</span>
+                                        <span class="product-chip">SSD NVMe</span>
+                                        <span class="product-chip">Cartes Graphiques</span>
+                                    </div>
+                                    <small class="text-muted">Dernière mise à jour des produits: 10/03/2024</small>
+                                </div>
+                                
+                                <div class="tab-pane fade" id="tech-orders">
+                                    <h6>Dernières commandes</h6>
+                                    <div class="order-timeline">
+                                        <div class="order-timeline-item">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <strong>CMD-2024-015</strong>
+                                                    <p class="text-muted mb-0">25x SSD 2TB Samsung</p>
+                                                </div>
+                                                <div class="text-end">
+                                                    <strong class="text-success">€8,750</strong><br>
+                                                    <small class="text-success">Livré</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="order-timeline-item">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <strong>CMD-2024-012</strong>
+                                                    <p class="text-muted mb-0">10x Processeurs i9</p>
+                                                </div>
+                                                <div class="text-end">
+                                                    <strong class="text-warning">€5,900</strong><br>
+                                                    <small class="text-warning">En transit</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 text-end">
+                                <button class="btn btn-sm btn-outline-primary interaction-btn">
+                                    <i class="bi bi-telephone"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success interaction-btn">
+                                    <i class="bi bi-envelope"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-info interaction-btn">
+                                    <i class="bi bi-chat"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-warning interaction-btn">
+                                    <i class="bi bi-file-text"></i>
+                                </button>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="bi bi-cart-plus me-1"></i>Nouvelle commande
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Supplier 2 -->
+                <div class="col-xl-6 mb-4">
+                    <div class="supplier-card">
+                        <div class="supplier-header">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="d-flex">
+                                    <div class="supplier-logo me-3" style="background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);">EP</div>
+                                    <div>
+                                        <h4 class="mb-1">ElectroParts</h4>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="supplier-rating me-2">
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star-fill"></i>
+                                                <i class="bi bi-star"></i>
+                                                <span class="text-muted ms-1">4.0/5</span>
+                                            </div>
+                                            <span class="supplier-badge bg-success text-white">
+                                                <i class="bi bi-check-circle me-1"></i>Actif
+                                            </span>
+                                        </div>
+                                        <p class="text-muted mb-0">
+                                            <i class="bi bi-geo-alt me-1"></i>
+                                            456 Avenue des Composants, 69000 Lyon
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-link text-muted" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" href="#"><i class="bi bi-pencil me-2"></i>Modifier</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="bi bi-envelope me-2"></i>Contacter</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-trash me-2"></i>Supprimer</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="contact-info">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="contact-icon me-3">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                            <div>
+                                                <small class="text-muted">Contact principal</small>
+                                                <p class="mb-0">Sophie Martin</p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center">
+                                            <div class="contact-icon me-3">
+                                                <i class="bi bi-telephone"></i>
+                                            </div>
+                                            <div>
+                                                <small class="text-muted">Téléphone</small>
+                                                <p class="mb-0">04 12 34 56 78</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="row text-center">
+                                        <div class="col-6 mb-3">
+                                            <div class="stats-value">8</div>
+                                            <div class="stats-label">Commandes/mois</div>
+                                        </div>
+                                        <div class="col-6 mb-3">
+                                            <div class="stats-value">3.5j</div>
+                                            <div class="stats-label">Délai moyen</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="stats-value">€14,120</div>
+                                            <div class="stats-label">CA total</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="stats-value">2</div>
+                                            <div class="stats-label">Retards</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h6>Produits fournis</h6>
+                            <div class="mb-3">
+                                <span class="product-chip">Alimentations</span>
+                                <span class="product-chip">Refroidissement</span>
+                                <span class="product-chip">Boîtiers PC</span>
+                                <span class="product-chip">Câbles</span>
+                                <span class="product-chip">Périphériques</span>
+                            </div>
+                            
+                            <div class="mt-3 text-end">
+                                <button class="btn btn-sm btn-outline-primary interaction-btn">
+                                    <i class="bi bi-telephone"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success interaction-btn">
+                                    <i class="bi bi-envelope"></i>
+                                </button>
+                                <button class="btn btn-sm btn-primary">
+                                    <i class="bi bi-cart-plus me-1"></i>Commander
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supplier List Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card supplier-card">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Tous les fournisseurs</h5>
+                            <div class="btn-group">
+                                <button class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-download me-1"></i>Exporter
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Fournisseur</th>
+                                            <th>Contact</th>
+                                            <th>Produits</th>
+                                            <th>Dernière commande</th>
+                                            <th>Valeur totale</th>
+                                            <th>Statut</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="supplier-logo me-3" style="width: 40px; height: 40px; font-size: 16px;">GC</div>
+                                                    <div>
+                                                        <strong>GlobalComponents</strong><br>
+                                                        <small class="text-muted">Composants électroniques</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                Robert Garcia<br>
+                                                <small class="text-muted">robert@gc.com</small>
+                                            </td>
+                                            <td>
+                                                <small>Processeurs, RAM, Stockage</small>
+                                            </td>
+                                            <td>
+                                                12/03/2024<br>
+                                                <small class="text-success">€3,450</small>
+                                            </td>
+                                            <td>€18,920</td>
+                                            <td>
+                                                <span class="supplier-badge bg-success text-white">
+                                                    <i class="bi bi-check-circle me-1"></i>Actif
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-warning">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="supplier-logo me-3" style="width: 40px; height: 40px; font-size: 16px; background: linear-gradient(135deg, #00cec9 0%, #0984e3 100%);">HP</div>
+                                                    <div>
+                                                        <strong>HardwarePro</strong><br>
+                                                        <small class="text-muted">Matériel informatique</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                Lisa Chen<br>
+                                                <small class="text-muted">lisa@hardwarepro.com</small>
+                                            </td>
+                                            <td>
+                                                <small>Cartes graphiques, Périphériques</small>
+                                            </td>
+                                            <td>
+                                                10/03/2024<br>
+                                                <small class="text-success">€9,800</small>
+                                            </td>
+                                            <td>€32,150</td>
+                                            <td>
+                                                <span class="supplier-badge bg-success text-white">
+                                                    <i class="bi bi-check-circle me-1"></i>Actif
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-warning">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="supplier-logo me-3" style="width: 40px; height: 40px; font-size: 16px; background: linear-gradient(135deg, #fd79a8 0%, #e84393 100%);">CS</div>
+                                                    <div>
+                                                        <strong>ComponentSource</strong><br>
+                                                        <small class="text-muted">Pièces détachées</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                Thomas Leroy<br>
+                                                <small class="text-muted">thomas@cs.fr</small>
+                                            </td>
+                                            <td>
+                                                <small>Réparation, Pièces spécifiques</small>
+                                            </td>
+                                            <td>
+                                                28/02/2024<br>
+                                                <small class="text-warning">€850</small>
+                                            </td>
+                                            <td>€5,230</td>
+                                            <td>
+                                                <span class="supplier-badge bg-warning text-dark">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>Inactif
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-warning">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Supplier Modal -->
+    <div class="modal fade" id="addSupplierModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle me-2"></i>Nouveau fournisseur
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="supplierForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom de l'entreprise</label>
+                                <input type="text" class="form-control" placeholder="Ex: TechDistrib" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">SIRET/TVA</label>
+                                <input type="text" class="form-control" placeholder="Numéro d'identification">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Contact principal</label>
+                                <input type="text" class="form-control" placeholder="Nom complet" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Téléphone</label>
+                                <input type="tel" class="form-control" placeholder="01 23 45 67 89">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" placeholder="contact@entreprise.fr" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Adresse</label>
+                            <textarea class="form-control" rows="2" placeholder="Adresse complète"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Catégories de produits</label>
+                            <select class="form-select" multiple>
+                                <option>Processeurs</option>
+                                <option>Cartes Mères</option>
+                                <option>RAM</option>
+                                <option>Stockage</option>
+                                <option>Cartes Graphiques</option>
+                                <option>Alimentations</option>
+                                <option>Refroidissement</option>
+                                <option>Boîtiers</option>
+                                <option>Périphériques</option>
+                            </select>
+                            <small class="text-muted">Maintenez Ctrl (Cmd sur Mac) pour sélectionner plusieurs catégories</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Conditions de paiement</label>
+                            <select class="form-select">
+                                <option>30 jours net</option>
+                                <option>45 jours net</option>
+                                <option>60 jours net</option>
+                                <option>Paiement à la commande</option>
+                                <option>50% à la commande, 50% à la livraison</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" onclick="addSupplier()">
+                        <i class="bi bi-check-circle me-1"></i>Ajouter le fournisseur
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Add supplier function
+        function addSupplier() {
+            const form = document.getElementById('supplierForm');
+            if (form.checkValidity()) {
+                alert('Fournisseur ajouté avec succès !');
+                $('#addSupplierModal').modal('hide');
+                form.reset();
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        // Interaction buttons
+        document.querySelectorAll('.interaction-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const icon = this.querySelector('i').className;
+                let action = '';
+                
+                if (icon.includes('telephone')) action = 'Appeler';
+                else if (icon.includes('envelope')) action = 'Envoyer un email';
+                else if (icon.includes('chat')) action = 'Chat';
+                else if (icon.includes('file-text')) action = 'Voir le contrat';
+                
+                alert(`Action: ${action} (dans une application réelle, cela lancerait l'action correspondante)`);
+            });
+        });
+
+        // View supplier details
+        document.querySelectorAll('button:has(.bi-eye)').forEach(btn => {
+            btn.addEventListener('click', function() {
+                alert('Affichage des détails du fournisseur (dans une application réelle, cela ouvrirait une page détaillée)');
+            });
+        });
+
+        // Edit supplier
+        document.querySelectorAll('button:has(.bi-pencil)').forEach(btn => {
+            btn.addEventListener('click', function() {
+                alert('Modification du fournisseur (dans une application réelle, cela ouvrirait un formulaire d\'édition)');
+            });
+        });
+
+        // Initialize tabs
+        const triggerTabList = [].slice.call(document.querySelectorAll('button[data-bs-toggle="tab"]'));
+        triggerTabList.forEach(function (triggerEl) {
+            const tabTrigger = new bootstrap.Tab(triggerEl);
+            triggerEl.addEventListener('click', function (event) {
+                event.preventDefault();
+                tabTrigger.show();
+            });
+        });
+    </script>
+</body>
+</html>

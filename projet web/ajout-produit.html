@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajouter Produit - StockFlow</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            transition: all 0.3s;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link i {
+            width: 25px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+        
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 10px;
+            }
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border: none;
+        }
+        
+        .form-section {
+            border-bottom: 1px solid #eee;
+            padding: 25px;
+        }
+        
+        .form-section:last-child {
+            border-bottom: none;
+        }
+        
+        .form-section-title {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .form-section-title i {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-right: 10px;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+            transform: translateY(-2px);
+        }
+        
+        .required-field::after {
+            content: " *";
+            color: var(--danger-color);
+        }
+        
+        .image-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #fafafa;
+        }
+        
+        .image-upload-area:hover {
+            border-color: var(--secondary-color);
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .image-upload-area.dragover {
+            border-color: var(--success-color);
+            background-color: rgba(39, 174, 96, 0.1);
+        }
+        
+        .preview-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-cancel {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-cancel:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+        }
+        
+        .input-group-text {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 10px 0 0 10px;
+        }
+        
+        .select2-container--default .select2-selection--single {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            height: 45px;
+            padding: 10px;
+        }
+        
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 43px;
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .stepper::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background: #ddd;
+            z-index: 1;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 120px;
+        }
+        
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-circle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .step.completed .step-circle {
+            background: var(--success-color);
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .step.active .step-label {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="p-4">
+            <h2 class="text-white text-center mb-4">
+                <i class="bi bi-box-seam me-2"></i>StockFlow
+            </h2>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashbord.html">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="inventaire.html">
+                        <i class="bi bi-clipboard-data"></i> Inventaire
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="ajout-produit.html">
+                        <i class="bi bi-plus-circle"></i> Ajouter Produit
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="alertes.html">
+                        <i class="bi bi-exclamation-triangle"></i> Alertes
+                        <span class="badge bg-danger float-end">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mouvement.html">
+                        <i class="bi bi-arrow-left-right"></i> Mouvements
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="fournisseurs.html">
+                        <i class="bi bi-truck"></i> Fournisseurs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="rapports.html">
+                        <i class="bi bi-bar-chart"></i> Rapports
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mt-5 text-center text-white-50">
+                <small>Version 1.0.0</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="navbar-custom mb-4">
+            <div class="container-fluid">
+                <button class="btn btn-outline-primary mobile-menu-btn" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                
+                <div class="d-flex align-items-center">
+                    <div class="input-group w-auto">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" placeholder="Rechercher produit...">
+                    </div>
+                    
+                    <div class="dropdown ms-3">
+                        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i> Admin
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1"><i class="bi bi-plus-circle text-success me-2"></i>Ajouter un Nouveau Produit</h2>
+                            <p class="text-muted mb-0">Remplissez le formulaire pour ajouter un produit à l'inventaire</p>
+                        </div>
+                        <div>
+                            <a href="inventaire.html" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Retour à l'inventaire
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stepper -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card form-card">
+                        <div class="card-body">
+                            <div class="stepper">
+                                <div class="step active" id="step1">
+                                    <div class="step-circle">1</div>
+                                    <div class="step-label">Informations de base</div>
+                                </div>
+                                <div class="step" id="step2">
+                                    <div class="step-circle">2</div>
+                                    <div class="step-label">Détails du stock</div>
+                                </div>
+                                <div class="step" id="step3">
+                                    <div class="step-circle">3</div>
+                                    <div class="step-label">Fournisseur & Images</div>
+                                </div>
+                                <div class="step" id="step4">
+                                    <div class="step-circle">4</div>
+                                    <div class="step-label">Confirmation</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Success Alert -->
+            <div class="row mb-4" id="successAlert" style="display: none;">
+                <div class="col-12">
+                    <div class="alert alert-success alert-custom alert-dismissible fade show">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <strong>Succès !</strong> Le produit a été ajouté avec succès à l'inventaire.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Steps -->
+            <form id="productForm">
+                <!-- Step 1: Basic Information -->
+                <div class="form-step active" id="formStep1">
+                    <div class="card form-card mb-4">
+                        <div class="form-section">
+                            <h5 class="form-section-title">
+                                <i class="bi bi-info-circle"></i>Informations générales
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required-field">Nom du produit</label>
+                                    <input type="text" class="form-control" placeholder="Ex: Processeur i9-13900K" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required-field">Référence SKU</label>
+                                    <input type="text" class="form-control" placeholder="Ex: PROD-001" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required-field">Catégorie</label>
+                                    <select class="form-select" required>
+                                        <option value="">Sélectionner une catégorie</option>
+                                        <option value="Composants">Composants</option>
+                                        <option value="Cartes Graphiques">Cartes Graphiques</option>
+                                        <option value="Mémoire">Mémoire</option>
+                                        <option value="Stockage">Stockage</option>
+                                        <option value="Refroidissement">Refroidissement</option>
+                                        <option value="Périphériques">Périphériques</option>
+                                        <option value="Autre">Autre</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required-field">Marque</label>
+                                    <select class="form-select" required>
+                                        <option value="">Sélectionner une marque</option>
+                                        <option value="Intel">Intel</option>
+                                        <option value="AMD">AMD</option>
+                                        <option value="NVIDIA">NVIDIA</option>
+                                        <option value="Samsung">Samsung</option>
+                                        <option value="Corsair">Corsair</option>
+                                        <option value="ASUS">ASUS</option>
+                                        <option value="MSI">MSI</option>
+                                        <option value="Gigabyte">Gigabyte</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" rows="3" placeholder="Description détaillée du produit..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Stock Details -->
+                <div class="form-step" id="formStep2">
+                    <div class="card form-card mb-4">
+                        <div class="form-section">
+                            <h5 class="form-section-title">
+                                <i class="bi bi-box"></i>Gestion des stocks
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label required-field">Stock initial</label>
+                                    <input type="number" class="form-control" min="0" value="0" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label required-field">Stock minimum</label>
+                                    <input type="number" class="form-control" min="0" value="5" required>
+                                    <small class="text-muted">Seuil d'alerte bas</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label required-field">Stock maximum</label>
+                                    <input type="number" class="form-control" min="0" value="100" required>
+                                    <small class="text-muted">Capacité de stockage</small>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required-field">Coût d'achat (€)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">€</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required-field">Prix de vente (€)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">€</span>
+                                        <input type="number" class="form-control" step="0.01" min="0" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Emplacement</label>
+                                <input type="text" class="form-control" placeholder="Ex: Rayon A, Étagère 3">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Supplier & Images -->
+                <div class="form-step" id="formStep3">
+                    <div class="card form-card mb-4">
+                        <div class="form-section">
+                            <h5 class="form-section-title">
+                                <i class="bi bi-truck"></i>Fournisseur & Images
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label required-field">Fournisseur principal</label>
+                                    <select class="form-select select2-supplier" required>
+                                        <option value="">Sélectionner un fournisseur</option>
+                                        <option value="TechDistrib">TechDistrib</option>
+                                        <option value="ElectroParts">ElectroParts</option>
+                                        <option value="GlobalComponents">GlobalComponents</option>
+                                        <option value="HardwarePro">HardwarePro</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Numéro de commande</label>
+                                    <input type="text" class="form-control" placeholder="Ex: CMD-2024-001">
+                                </div>
+                            </div>
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Télécharger des images</label>
+                                    <div class="image-upload-area" id="imageUploadArea">
+                                        <i class="bi bi-cloud-arrow-up display-4 text-muted mb-3"></i>
+                                        <p class="mb-2">Glissez-déposez ou cliquez pour télécharger</p>
+                                        <small class="text-muted">Formats supportés: JPG, PNG, GIF (max. 5MB)</small>
+                                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                                        <img src="" class="preview-image mt-3" id="imagePreview" alt="Aperçu">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Informations supplémentaires</label>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="taxable">
+                                        <label class="form-check-label" for="taxable">
+                                            Produit taxable (TVA)
+                                        </label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" id="perishable">
+                                        <label class="form-check-label" for="perishable">
+                                            Produit périssable
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="serialized">
+                                        <label class="form-check-label" for="serialized">
+                                            Gestion par numéro de série
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Confirmation -->
+                <div class="form-step" id="formStep4">
+                    <div class="card form-card mb-4">
+                        <div class="form-section">
+                            <h5 class="form-section-title">
+                                <i class="bi bi-check-all"></i>Récapitulatif
+                            </h5>
+                            <div class="alert alert-info alert-custom">
+                                <i class="bi bi-info-circle me-2"></i>
+                                Vérifiez les informations avant de soumettre
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Informations produit</h6>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Nom:</th>
+                                            <td id="summaryName">-</td>
+                                        </tr>
+                                        <tr>
+                                            <th>SKU:</th>
+                                            <td id="summarySku">-</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Catégorie:</th>
+                                            <td id="summaryCategory">-</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Marque:</th>
+                                            <td id="summaryBrand">-</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Informations stock</h6>
+                                    <table class="table table-sm">
+                                        <tr>
+                                            <th>Stock initial:</th>
+                                            <td id="summaryStock">-</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Coût d'achat:</th>
+                                            <td id="summaryCost">-</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Prix de vente:</th>
+                                            <td id="summaryPrice">-</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Fournisseur:</th>
+                                            <td id="summarySupplier">-</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="form-check mt-3">
+                                <input class="form-check-input" type="checkbox" id="confirmInfo" required>
+                                <label class="form-check-label" for="confirmInfo">
+                                    Je confirme que les informations ci-dessus sont correctes
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card form-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <button type="button" class="btn btn-cancel" id="prevBtn" style="display: none;">
+                                        <i class="bi bi-arrow-left me-1"></i>Précédent
+                                    </button>
+                                    <div>
+                                        <button type="button" class="btn btn-secondary me-2" id="saveDraft">
+                                            Enregistrer comme brouillon
+                                        </button>
+                                        <button type="button" class="btn btn-submit" id="nextBtn">
+                                            Suivant <i class="bi bi-arrow-right ms-1"></i>
+                                        </button>
+                                        <button type="submit" class="btn btn-submit" id="submitBtn" style="display: none;">
+                                            <i class="bi bi-check-circle me-1"></i>Ajouter le produit
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Select2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Initialize Select2
+        $(document).ready(function() {
+            $('.select2-supplier').select2({
+                placeholder: "Sélectionner un fournisseur",
+                allowClear: true
+            });
+        });
+
+        // Multi-step form functionality
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.form-step').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.step').forEach(el => {
+                el.classList.remove('active', 'completed');
+            });
+            
+            // Show current step
+            document.getElementById(`formStep${step}`).classList.add('active');
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            // Mark previous steps as completed
+            for (let i = 1; i < step; i++) {
+                document.getElementById(`step${i}`).classList.add('completed');
+            }
+            
+            // Update button visibility
+            document.getElementById('prevBtn').style.display = step > 1 ? 'block' : 'none';
+            document.getElementById('nextBtn').style.display = step < totalSteps ? 'block' : 'none';
+            document.getElementById('submitBtn').style.display = step === totalSteps ? 'block' : 'none';
+            
+            // Update summary in last step
+            if (step === totalSteps) {
+                updateSummary();
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                showStep(currentStep);
+            }
+        }
+
+        // Event listeners for navigation
+        document.getElementById('nextBtn').addEventListener('click', nextStep);
+        document.getElementById('prevBtn').addEventListener('click', prevStep);
+
+        // Image upload functionality
+        const uploadArea = document.getElementById('imageUploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+
+        uploadArea.addEventListener('click', () => imageInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            handleImage(file);
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            handleImage(file);
+        });
+
+        function handleImage(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    uploadArea.querySelector('i').style.display = 'none';
+                    uploadArea.querySelector('p').style.display = 'none';
+                    uploadArea.querySelector('small').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Update summary
+        function updateSummary() {
+            const formData = new FormData(document.getElementById('productForm'));
+            
+            // Update summary fields (simplified for demo)
+            document.getElementById('summaryName').textContent = 
+                document.querySelector('input[type="text"]').value || '-';
+            document.getElementById('summarySku').textContent = 
+                document.querySelector('input[placeholder="Ex: PROD-001"]').value || '-';
+            
+            const categorySelect = document.querySelector('select');
+            document.getElementById('summaryCategory').textContent = 
+                categorySelect.options[categorySelect.selectedIndex].text || '-';
+            
+            document.getElementById('summaryStock').textContent = 
+                document.querySelector('input[type="number"]').value || '0';
+        }
+
+        // Form submission
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Show success message
+            document.getElementById('successAlert').style.display = 'block';
+            
+            // Reset form after 2 seconds
+            setTimeout(() => {
+                this.reset();
+                currentStep = 1;
+                showStep(1);
+                imagePreview.style.display = 'none';
+                uploadArea.querySelector('i').style.display = 'block';
+                uploadArea.querySelector('p').style.display = 'block';
+                uploadArea.querySelector('small').style.display = 'block';
+                document.getElementById('successAlert').style.display = 'none';
+                
+                // Show confirmation
+                alert('Produit ajouté avec succès !');
+            }, 2000);
+        });
+
+        // Save draft functionality
+        document.getElementById('saveDraft').addEventListener('click', function() {
+            // In a real app, this would save to localStorage or send to server
+            alert('Brouillon enregistré !');
+        });
+
+        // Initialize
+        showStep(1);
+    </script>
+</body>
+</html>

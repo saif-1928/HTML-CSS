@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventaire - StockFlow</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary-color) 0%, #1a2530 100%);
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            transition: all 0.3s;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar .nav-link {
+            color: #ecf0f1;
+            padding: 15px 20px;
+            margin: 5px 0;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .sidebar .nav-link i {
+            width: 25px;
+            text-align: center;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-left: -250px;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+        
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            .main-content {
+                padding: 10px;
+            }
+        }
+        
+        .card-custom {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        
+        .card-custom:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-actions {
+            width: 35px;
+            height: 35px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2px;
+        }
+        
+        .stock-badge {
+            font-size: 0.85em;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .filter-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .dataTables_wrapper {
+            padding: 0;
+        }
+        
+        .dataTables_filter input {
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            padding: 8px 15px;
+        }
+        
+        table.dataTable tbody tr {
+            transition: all 0.2s;
+        }
+        
+        table.dataTable tbody tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+        
+        .product-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: var(--primary-color);
+        }
+        
+        .category-badge {
+            font-size: 0.8em;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        
+        .pagination .page-link {
+            border-radius: 8px;
+            margin: 0 3px;
+            border: none;
+            color: var(--primary-color);
+        }
+        
+        .pagination .page-item.active .page-link {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="p-4">
+            <h2 class="text-white text-center mb-4">
+                <i class="bi bi-box-seam me-2"></i>StockFlow
+            </h2>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="dashbord.html">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="inventaire.html">
+                        <i class="bi bi-clipboard-data"></i> Inventaire
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ajout-produit.html">
+                        <i class="bi bi-plus-circle"></i> Ajouter Produit
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="alertes.html">
+                        <i class="bi bi-exclamation-triangle"></i> Alertes
+                        <span class="badge bg-danger float-end">3</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="mouvement.html">
+                        <i class="bi bi-arrow-left-right"></i> Mouvements
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="fournisseurs.html">
+                        <i class="bi bi-truck"></i> Fournisseurs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="rapports.html">
+                        <i class="bi bi-bar-chart"></i> Rapports
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="mt-5 text-center text-white-50">
+                <small>Version 1.0.0</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Top Navbar -->
+        <nav class="navbar-custom mb-4">
+            <div class="container-fluid">
+                <button class="btn btn-outline-primary mobile-menu-btn" id="menuToggle">
+                    <i class="bi bi-list"></i>
+                </button>
+                
+                <div class="d-flex align-items-center">
+                    <div class="input-group w-auto">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" class="form-control" placeholder="Rechercher produit...">
+                    </div>
+                    
+                    <div class="dropdown ms-3">
+                        <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle me-1"></i> Admin
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Paramètres</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="container-fluid">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="mb-1"><i class="bi bi-clipboard-data text-primary me-2"></i>Inventaire Complet</h2>
+                            <p class="text-muted mb-0">Gérez tous vos produits en stock</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#exportModal">
+                                <i class="bi bi-download me-1"></i>Exporter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card card-custom filter-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="card-title text-white">Filtrer par</h5>
+                                    <select class="form-select form-select-sm" id="categoryFilter">
+                                        <option value="">Toutes catégories</option>
+                                        <option value="Composants">Composants</option>
+                                        <option value="Stockage">Stockage</option>
+                                        <option value="Cartes Graphiques">Cartes Graphiques</option>
+                                        <option value="Mémoire">Mémoire</option>
+                                        <option value="Périphériques">Périphériques</option>
+                                    </select>
+                                </div>
+                                <i class="bi bi-funnel display-6 opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card card-custom">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Total Articles</h6>
+                                    <h3 class="mb-0">142</h3>
+                                </div>
+                                <i class="bi bi-box display-4 text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card card-custom">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Valeur Totale</h6>
+                                    <h3 class="mb-0">€42,580</h3>
+                                </div>
+                                <i class="bi bi-currency-euro display-4 text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card card-custom">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Stock Moyen</h6>
+                                    <h3 class="mb-0">15</h3>
+                                </div>
+                                <i class="bi bi-bar-chart display-4 text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card card-custom">
+                        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">Liste des Produits</h5>
+                            <a href="ajout-produit.html" class="btn btn-success">
+                                <i class="bi bi-plus-circle me-1"></i>Nouveau Produit
+                            </a>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover" id="productsTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Produit</th>
+                                            <th>Catégorie</th>
+                                            <th>Prix</th>
+                                            <th>Stock</th>
+                                            <th>Statut</th>
+                                            <th>Dernière MAJ</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>#PROD001</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <i class="bi bi-cpu"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>Processeur i9-13900K</strong><br>
+                                                        <small class="text-muted">Intel Core i9 13ème Gen</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="category-badge bg-info text-white">Composants</span>
+                                            </td>
+                                            <td>
+                                                <strong>€589.99</strong><br>
+                                                <small class="text-success">Coût: €420</small>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>12</strong> unités<br>
+                                                    <small>Min: 5 | Max: 50</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="stock-badge bg-success text-white">
+                                                    <i class="bi bi-check-circle me-1"></i>Normal
+                                                </span>
+                                            </td>
+                                            <td>15/03/2024</td>
+                                            <td>
+                                                <button class="btn btn-actions btn-outline-primary" title="Voir">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-warning" title="Modifier">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>#PROD002</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <i class="bi bi-hdd"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>SSD 1TB NVMe</strong><br>
+                                                        <small class="text-muted">Samsung 980 Pro</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="category-badge bg-info text-white">Stockage</span>
+                                            </td>
+                                            <td>
+                                                <strong>€129.99</strong><br>
+                                                <small class="text-success">Coût: €85</small>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>3</strong> unités<br>
+                                                    <small>Min: 10 | Max: 100</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="stock-badge bg-warning text-dark">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>Faible
+                                                </span>
+                                            </td>
+                                            <td>14/03/2024</td>
+                                            <td>
+                                                <button class="btn btn-actions btn-outline-primary" title="Voir">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-warning" title="Modifier">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>#PROD003</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <i class="bi bi-memory"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>RAM 32GB DDR5</strong><br>
+                                                        <small class="text-muted">Corsair Vengeance</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="category-badge bg-info text-white">Mémoire</span>
+                                            </td>
+                                            <td>
+                                                <strong>€189.99</strong><br>
+                                                <small class="text-success">Coût: €135</small>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>0</strong> unités<br>
+                                                    <small>Min: 8 | Max: 60</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="stock-badge bg-danger text-white">
+                                                    <i class="bi bi-x-circle me-1"></i>Rupture
+                                                </span>
+                                            </td>
+                                            <td>13/03/2024</td>
+                                            <td>
+                                                <button class="btn btn-actions btn-outline-primary" title="Voir">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-warning" title="Modifier">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>#PROD004</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <i class="bi bi-gpu-card"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>RTX 4080 16GB</strong><br>
+                                                        <small class="text-muted">ASUS ROG Strix</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="category-badge bg-info text-white">Cartes Graphiques</span>
+                                            </td>
+                                            <td>
+                                                <strong>€1,299.99</strong><br>
+                                                <small class="text-success">Coût: €950</small>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>7</strong> unités<br>
+                                                    <small>Min: 3 | Max: 25</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="stock-badge bg-success text-white">
+                                                    <i class="bi bi-check-circle me-1"></i>Normal
+                                                </span>
+                                            </td>
+                                            <td>15/03/2024</td>
+                                            <td>
+                                                <button class="btn btn-actions btn-outline-primary" title="Voir">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-warning" title="Modifier">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>#PROD005</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <i class="bi bi-motherboard"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>Carte Mère Z790</strong><br>
+                                                        <small class="text-muted">MSI MPG</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="category-badge bg-info text-white">Composants</span>
+                                            </td>
+                                            <td>
+                                                <strong>€329.99</strong><br>
+                                                <small class="text-success">Coût: €240</small>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>18</strong> unités<br>
+                                                    <small>Min: 5 | Max: 40</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="stock-badge bg-success text-white">
+                                                    <i class="bi bi-check-circle me-1"></i>Normal
+                                                </span>
+                                            </td>
+                                            <td>14/03/2024</td>
+                                            <td>
+                                                <button class="btn btn-actions btn-outline-primary" title="Voir">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-warning" title="Modifier">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>#PROD006</td>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="product-img me-3">
+                                                        <i class="bi bi-fan"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>Venti CPU Liquid Cooler</strong><br>
+                                                        <small class="text-muted">NZXT Kraken</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="category-badge bg-info text-white">Refroidissement</span>
+                                            </td>
+                                            <td>
+                                                <strong>€159.99</strong><br>
+                                                <small class="text-success">Coût: €110</small>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong>5</strong> unités<br>
+                                                    <small>Min: 4 | Max: 30</small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="stock-badge bg-warning text-dark">
+                                                    <i class="bi bi-exclamation-triangle me-1"></i>Faible
+                                                </span>
+                                            </td>
+                                            <td>13/03/2024</td>
+                                            <td>
+                                                <button class="btn btn-actions btn-outline-primary" title="Voir">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-warning" title="Modifier">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <button class="btn btn-actions btn-outline-danger" title="Supprimer">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-0">
+                            <nav aria-label="Navigation des produits">
+                                <ul class="pagination justify-content-center mb-0">
+                                    <li class="page-item disabled">
+                                        <a class="page-link" href="#" tabindex="-1">Précédent</a>
+                                    </li>
+                                    <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                    <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="#">Suivant</a>
+                                    </li>
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card card-custom">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h6 class="mb-0">
+                                        <i class="bi bi-check-all text-primary me-2"></i>
+                                        Actions groupées
+                                    </h6>
+                                    <small class="text-muted">Sélectionnez plusieurs produits pour appliquer des actions en masse</small>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="btn-group" role="group">
+                                        <button type="button" class="btn btn-outline-primary">
+                                            <i class="bi bi-tags me-1"></i>Modifier prix
+                                        </button>
+                                        <button type="button" class="btn btn-outline-success">
+                                            <i class="bi bi-box-arrow-in-down me-1"></i>Entrée stock
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger">
+                                            <i class="bi bi-trash me-1"></i>Supprimer
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal fade" id="exportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-download me-2"></i>Exporter l'inventaire</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Format d'export</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="exportFormat" id="format1" checked>
+                            <label class="form-check-label" for="format1">
+                                <i class="bi bi-filetype-csv text-primary me-1"></i> CSV (Excel)
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="exportFormat" id="format2">
+                            <label class="form-check-label" for="format2">
+                                <i class="bi bi-filetype-pdf text-danger me-1"></i> PDF
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="exportFormat" id="format3">
+                            <label class="form-check-label" for="format3">
+                                <i class="bi bi-filetype-json text-warning me-1"></i> JSON
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Options d'export</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="includePrices" checked>
+                            <label class="form-check-label" for="includePrices">
+                                Inclure les prix
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="includeStock" checked>
+                            <label class="form-check-label" for="includeStock">
+                                Inclure les niveaux de stock
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary">
+                        <i class="bi bi-download me-1"></i>Télécharger
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        // Toggle sidebar on mobile
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Initialize DataTable
+        $(document).ready(function() {
+            $('#productsTable').DataTable({
+                "pageLength": 10,
+                "language": {
+                    "search": "Rechercher:",
+                    "lengthMenu": "Afficher _MENU_ éléments par page",
+                    "info": "Affichage de _START_ à _END_ sur _TOTAL_ éléments",
+                    "paginate": {
+                        "previous": "Précédent",
+                        "next": "Suivant"
+                    }
+                }
+            });
+        });
+
+        // Category filter functionality
+        document.getElementById('categoryFilter').addEventListener('change', function() {
+            const category = this.value;
+            const table = $('#productsTable').DataTable();
+            
+            if (category === '') {
+                table.search('').draw();
+            } else {
+                table.column(2).search(category).draw();
+            }
+        });
+
+        // Row selection for batch actions
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('#productsTable tbody tr');
+            rows.forEach(row => {
+                row.addEventListener('click', function(e) {
+                    if (!e.target.closest('td:last-child')) {
+                        this.classList.toggle('table-primary');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
